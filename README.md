@@ -8,7 +8,7 @@ Product spec: [`docs/Favourica PRD.pdf`](docs/Favourica%20PRD.pdf). This codebas
 
 - **Next.js 16** (App Router, Cache Components, Server Actions): one codebase for the site, admin and API
 - **PostgreSQL** + **Drizzle ORM**: Supabase or Neon in production; a real local Postgres in development, no Docker needed
-- **Stripe Checkout** for deposits · **Resend** for email · **Twilio** for SMS · **Google Distance Matrix** for travel
+- **Stripe Checkout** for deposits · **SMTP** (or Resend) for email · **Twilio** for SMS · **Google Distance Matrix** for travel
 - **Tailwind CSS v4** · **Zod** for validation · **Vitest** for tests
 
 When an integration key is missing in development, it falls back to a local stand-in:
@@ -32,7 +32,7 @@ src/
     bookings/    plan (style + location → priced, timed appointment), use cases, queries, presenters
     messages/    Message catalogue (what/when/who) + branded email layout
     jobs/        Durable message queue + worker (retries, idempotent)
-    integrations/ Stripe, Resend/Twilio, distance: each behind one small interface
+    integrations/ Stripe, SMTP/Resend, Twilio, distance: each behind one small interface
     auth/        Owner login (password + optional TOTP), signed session, admin action wrapper
   app/           Thin routes: pages, server actions (validate → call server/), API routes
   components/    UI: ui/ primitives, site/, booking/ (Style Builder), admin/
@@ -92,7 +92,7 @@ npm run jobs:run                      # terminal 3 (optional): sends due message
 ## Deploying (Vercel + Supabase/Neon)
 
 1. Create the database and set `DATABASE_URL`. With Supabase, use the pooled connection string.
-2. Set every variable in `.env.example` on Vercel, including `STRIPE_SECRET_KEY`, `RESEND_API_KEY`, the Twilio keys and `GOOGLE_MAPS_API_KEY`.
+2. Set every variable in `.env.example` on Vercel, including `STRIPE_SECRET_KEY`, the `SMTP_*` settings (and an `EMAIL_FROM` on that mailbox's domain), the Twilio keys and `GOOGLE_MAPS_API_KEY`.
 3. Run `npm run db:migrate` and `npm run db:seed` against production once.
 4. Add a Stripe webhook to `https://<domain>/api/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`, and set `STRIPE_WEBHOOK_SECRET`.
 5. Have something call the worker every 5 minutes. With Supabase `pg_cron` + `pg_net`:

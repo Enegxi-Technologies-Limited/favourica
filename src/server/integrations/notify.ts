@@ -1,4 +1,5 @@
 import "server-only";
+import nodemailer, { type Transporter } from "nodemailer";
 import { env } from "../env";
 
 export interface EmailMessage {
@@ -8,9 +9,35 @@ export interface EmailMessage {
   text: string;
 }
 
-/** Transactional email via Resend; logged to the console when no API key is configured. */
+let smtp: Transporter | undefined;
+
+/** One pooled connection, reused across emails so a burst of reminders doesn't log in each time. */
+function smtpTransport(): Transporter {
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD } = env();
+  smtp ??= nodemailer.createTransport({
+    host: SMTP_HOST,
+    port: SMTP_PORT,
+    secure: SMTP_PORT === 465, // 465 is TLS from the start; 587 upgrades with STARTTLS
+    requireTLS: SMTP_PORT !== 465 && SMTP_PORT !== 25,
+    auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASSWORD } : undefined,
+    pool: true,
+    maxConnections: 3,
+    connectionTimeout: 15_000,
+    socketTimeout: 30_000,
+  });
+  return smtp;
+}
+
+/**
+ * Transactional email over SMTP when SMTP_HOST is set, otherwise Resend when RESEND_API_KEY is
+ * set; logged to the console when neither is configured.
+ */
 export async function sendEmail(message: EmailMessage): Promise<void> {
-  const { RESEND_API_KEY, EMAIL_FROM } = env();
+  const { SMTP_HOST, RESEND_API_KEY, EMAIL_FROM } = env();
+  if (SMTP_HOST) {
+    await smtpTransport().sendMail({ from: EMAIL_FROM, ...message });
+    return;
+  }
   if (!RESEND_API_KEY) {
     console.info(`[email:dev] to=${message.to} subject="${message.subject}"\n${message.text}\n`);
     return;

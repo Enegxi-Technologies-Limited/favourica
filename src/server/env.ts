@@ -25,6 +25,13 @@ const schema = z.object({
 
   STRIPE_SECRET_KEY: optional,
   STRIPE_WEBHOOK_SECRET: optional,
+  /** SMTP server for outgoing email (Google Workspace, Microsoft 365, Zoho, your host's mail, etc). */
+  SMTP_HOST: optional,
+  /** 587 (STARTTLS, the usual choice) or 465 (TLS from the start). */
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: optional,
+  SMTP_PASSWORD: optional,
+  /** Alternative to SMTP: a Resend API key. SMTP wins when both are set. */
   RESEND_API_KEY: optional,
   EMAIL_FROM: z.string().default("Favourica Hair & Beauty <bookings@example.com>"),
   OWNER_EMAIL: z.email(),
