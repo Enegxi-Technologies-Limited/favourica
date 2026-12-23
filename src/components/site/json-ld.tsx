@@ -1,0 +1,8 @@
+/**
+ * schema.org structured data for search engines and AI assistants. `<` is escaped so text from the
+ * database (service names, reviews) can never close the script tag.
+ */
+export function JsonLd({ data }: { data: object | object[] }) {
+  const graph = { "@context": "https://schema.org", "@graph": Array.isArray(data) ? data : [data] };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }} />;
+}

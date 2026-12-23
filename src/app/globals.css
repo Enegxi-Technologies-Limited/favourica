@@ -1,26 +1,119 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-paper: #fbf7f3;
+  --color-sand: #f3ebe3;
+  --color-shell: #f7e9e3;
+  --color-blush: #f2d5d0;
+  --color-peach: #f3dcc8;
+  --color-clay: #c9a28e;
+  --color-coral: #e06666;
+  /* Action colour: coral deepened just enough for white text to pass WCAG AA. */
+  --color-coral-dark: #bf4848;
+  --color-coral-deep: #a33b3b;
+  --color-rose: #9b5a55;
+  --color-ink: #231815;
+  --color-muted: #6b5a54;
+  --color-line: #e8ddd4;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-ranade), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-melodrama), Georgia, serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-card: 0.875rem;
+
+  /* Endless sideways drift; the component sets the duration. */
+  --animate-drift: drift linear infinite;
+  @keyframes drift {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* The braid loader: slide exactly one wavelength (48 SVG units, see braid-loader.tsx), then repeat seamlessly. */
+  --animate-braid: braid 1.4s linear infinite;
+  @keyframes braid {
+    to {
+      transform: translateX(-48px);
+    }
+  }
+
+  --animate-fade-in: fade-in 200ms ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    /* Keep focused/scrolled-to elements clear of the sticky header and booking price bar. */
+    scroll-padding-block: 7rem 6rem;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  h1,
+  h2 {
+    @apply font-display font-medium tracking-[-0.01em] text-balance;
+  }
+  /* Melodrama is light at its regular weight; medium keeps short labels in it legible. */
+  .font-display {
+    font-weight: 500;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-coral-dark;
+  }
+  ::selection {
+    @apply bg-blush text-ink;
+  }
+  /* Number fields are typed into: no stepper arrows (see NumberWheelGuard for the scroll wheel). */
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Small uppercase label above headings and price groups. */
+@utility text-eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+/* Running text on the legal pages (Terms, Privacy, Cookies). */
+@layer components {
+  .legal-body ul {
+    @apply list-disc space-y-2 pl-5 marker:text-clay;
+  }
+  .legal-body h3 {
+    @apply pt-2 font-sans text-base font-semibold text-ink;
+  }
+  .legal-body a {
+    @apply font-medium text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink;
+  }
+  .legal-body strong {
+    @apply font-semibold text-ink;
+  }
 }
