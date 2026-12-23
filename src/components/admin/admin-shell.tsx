@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { logout } from "@/app/admin/login/actions";
+import { attempt } from "../attempt";
 import { LogoMark } from "../site/logo";
 
 // Icon paths drawn on a 24px grid with a 1.6 stroke.
@@ -74,7 +75,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <Icon d="M14 4h6v6m0-6-9 9M18 14v6H4V6h6" />
           View website
         </a>
-        <form action={logout}>
+        <form action={() => attempt(logout)}>
           <button className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-muted hover:bg-sand hover:text-ink">
             <Icon d="M15 4h4v16h-4M10 8l-4 4 4 4m-4-4h11" />
             Sign out

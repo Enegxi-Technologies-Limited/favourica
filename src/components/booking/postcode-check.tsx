@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { checkPostcode, type HomeServiceQuote } from "@/app/(site)/actions";
 import { formatPence } from "@/domain/money";
+import { attempt } from "../attempt";
 import { Button } from "../ui/button";
 import { Field, Input } from "../ui/form";
 import { Notice } from "../ui/primitives";
@@ -30,7 +31,8 @@ export function PostcodeCheck({
 
   const check = () =>
     startTransition(async () => {
-      const result = await checkPostcode(postcode, servicePence);
+      const result = await attempt(() => checkPostcode(postcode, servicePence));
+      if (!result) return;
       setQuote(result.ok ? result.value : null);
       setError(result.ok ? null : { code: result.error, message: result.message });
       onResult?.(result.ok ? result.value : null, postcode);

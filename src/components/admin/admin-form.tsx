@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState, type ReactNode } from "react";
 import type { FormState } from "@/server/auth/admin-action";
+import { attempt } from "../attempt";
 import { Button } from "../ui/button";
 
 export type AdminAction = (previous: FormState | null, form: FormData) => Promise<FormState>;
@@ -32,7 +33,11 @@ export function AdminForm({
   trackChanges?: boolean;
   layout?: "stack" | "row";
 }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    async (previous: FormState | null, form: FormData): Promise<FormState> =>
+      (await attempt(() => action(previous, form))) ?? { ok: false, message: "That didn't go through" },
+    null,
+  );
   const [dirty, setDirty] = useState(false);
   // A successful save makes the form clean again.
   const [seen, setSeen] = useState(state);

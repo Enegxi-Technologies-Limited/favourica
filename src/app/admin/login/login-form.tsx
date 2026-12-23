@@ -1,13 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
+import { attempt } from "@/components/attempt";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Notice } from "@/components/ui/primitives";
 import { login } from "./actions";
 
 export function LoginForm({ needsCode }: { needsCode: boolean }) {
-  const [error, action, pending] = useActionState(login, null);
+  const [error, action, pending] = useActionState(
+    async (previous: string | null, form: FormData) => (await attempt(() => login(previous, form))) ?? null,
+    null,
+  );
   return (
     <form action={action} className="space-y-4">
       <Field label="Email"><Input name="email" type="email" autoComplete="username" required /></Field>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { attempt } from "@/components/attempt";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Notice } from "@/components/ui/primitives";
@@ -18,7 +19,8 @@ export function SignInForm({ next }: { next?: string }) {
   const send = (address: string) =>
     startTransition(async () => {
       setError(null);
-      const result = await sendCodeAction(address);
+      const result = await attempt(() => sendCodeAction(address));
+      if (!result) return;
       if (result.ok) setSentTo(result.value.email);
       else setError(result.message);
     });
@@ -89,8 +91,8 @@ function CodeStep({
   const verify = (value: string) =>
     startTransition(async () => {
       setError(null);
-      const result = await verifyCodeAction(email, value, next);
-      // Success redirects; only a problem comes back.
+      const result = await attempt(() => verifyCodeAction(email, value, next));
+      // Success redirects, and a failed request has already shown a toast.
       if (result && !result.ok) {
         setError(result.message);
         setCode("");

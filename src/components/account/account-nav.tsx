@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOutAction } from "@/app/(site)/account/actions";
+import { attempt } from "../attempt";
 
 const LINKS = [
   { href: "/account", label: "Overview" },
@@ -28,7 +29,7 @@ export function AccountNav() {
           </li>
         ))}
         <li className="shrink-0 lg:mt-4 lg:border-t lg:border-line lg:pt-4">
-          <form action={signOutAction}>
+          <form action={() => attempt(signOutAction)}>
             <button type="submit" className="flex h-11 items-center rounded-full px-4 text-sm font-semibold text-muted transition hover:text-ink lg:w-full lg:rounded-[0.625rem]">
               Sign out
             </button>

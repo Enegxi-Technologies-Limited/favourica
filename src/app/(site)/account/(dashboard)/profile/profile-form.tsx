@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import { attempt } from "@/components/attempt";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input } from "@/components/ui/form";
 import { phoneFromE164, PhoneInput, phoneToE164, emptyPhone } from "@/components/ui/phone-input";
@@ -28,7 +29,8 @@ export function ProfileForm({ initial }: { initial: ProfileValues }) {
       setMessage(null);
       const e164 = phoneToE164(phone);
       if (!e164) return setMessage({ tone: "error", text: "Please check your mobile number and its country code." });
-      const result = await updateProfileAction({ name, phone: e164, instagram, smsOptIn });
+      const result = await attempt(() => updateProfileAction({ name, phone: e164, instagram, smsOptIn }));
+      if (!result) return;
       setMessage(result.ok ? { tone: "success", text: "Saved. Your next booking will use these details." } : { tone: "error", text: result.message });
     });
 

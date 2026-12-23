@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import type { Result } from "@/domain/result";
+import { attempt } from "../attempt";
 import { Button } from "../ui/button";
 import { Notice } from "../ui/primitives";
 
@@ -10,7 +11,10 @@ const STAR = "M10 1.8 12.5 7l5.7.8-4.1 4 1 5.7L10 14.8l-5.1 2.7 1-5.7-4.1-4L7.5 
 
 /** Big tappable stars plus a text box; the client's review for one finished booking. */
 export function ReviewForm({ action }: { action: (previous: Result<true> | null, form: FormData) => Promise<Result<true>> }) {
-  const [state, formAction, pending] = useActionState(action, null);
+  const [state, formAction, pending] = useActionState(
+    async (previous: Result<true> | null, form: FormData) => (await attempt(() => action(previous, form))) ?? null,
+    null,
+  );
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const shown = hover || rating;
@@ -20,7 +24,15 @@ export function ReviewForm({ action }: { action: (previous: Result<true> | null,
   }
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form
+      // Not `action`, which would clear the review they wrote when the request fails.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = new FormData(e.currentTarget);
+        startTransition(() => formAction(form));
+      }}
+      className="space-y-6"
+    >
       <fieldset>
         <legend className="mb-2 text-sm font-semibold">How was your appointment?</legend>
         <div className="flex items-center gap-4">

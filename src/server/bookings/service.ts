@@ -226,7 +226,13 @@ export async function createBooking(
   const { booking } = created.value;
   if (booking.status === "awaiting_quote")
     return ok({ redirectUrl: bookingLinks(booking).manage });
-  return ok({ redirectUrl: await startCheckout(booking, email) });
+  try {
+    return ok({ redirectUrl: await startCheckout(booking, email) });
+  } catch (error) {
+    // The time is already held, so trying again here would find it taken. Their booking page can restart payment.
+    console.error("[checkout]", error);
+    return ok({ redirectUrl: bookingLinks(booking).manage });
+  }
 }
 
 async function startCheckout(

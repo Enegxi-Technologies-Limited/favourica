@@ -8,12 +8,14 @@ import type { Category } from "@/domain/catalogue";
 import { formatPence } from "@/domain/money";
 import type { DepositPolicy } from "@/domain/pricing";
 import { formatDuration } from "@/domain/time";
+import { attempt } from "../attempt";
 import { EASE } from "../motion";
 import { fromPrice } from "../site/style-card";
 import { LoadingOverlay } from "../ui/braid-loader";
 import { Button } from "../ui/button";
 import { phoneToE164 } from "../ui/phone-input";
 import { Amount, Container } from "../ui/primitives";
+import { toastError } from "../ui/toast";
 import { clearDraft } from "./booking-draft";
 import { StepCategory } from "./step-category";
 import { StepDetails } from "./step-details";
@@ -137,7 +139,6 @@ export function BookingFlow({ catalogue, depositPolicy, policies, serviceArea, i
     client,
   });
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
   // Between a successful submit and the browser actually leaving for payment, keep the overlay up.
   const [leaving, setLeaving] = useState(false);
   const { state } = flow;
@@ -153,9 +154,8 @@ export function BookingFlow({ catalogue, depositPolicy, policies, serviceArea, i
 
   const submit = () =>
     startTransition(async () => {
-      setError(null);
       const { location, details } = state;
-      const result = await submitBooking({
+      const result = await attempt(() => submitBooking({
         selection: { serviceId: state.serviceId!, optionIds: state.optionIds },
         location:
           location.type === "home"
@@ -176,12 +176,13 @@ export function BookingFlow({ catalogue, depositPolicy, policies, serviceArea, i
         policyAgreed: state.policyAgreed,
         payInFull: flow.payInFull,
         source,
-      });
+      }));
+      if (!result) return;
       if (result.ok) {
         clearDraft(); // the booking exists now; its own page takes over from here
         setLeaving(true);
         window.location.assign(result.value.redirectUrl);
-      } else setError(result.message);
+      } else toastError(result.message);
     });
 
   const onContinue = () => {
@@ -209,7 +210,7 @@ export function BookingFlow({ catalogue, depositPolicy, policies, serviceArea, i
     location: <StepLocation flow={flow} serviceArea={serviceArea} />,
     time: <StepTime flow={flow} />,
     details: <StepDetails flow={flow} />,
-    review: <StepReview flow={flow} policies={policies} error={error} />,
+    review: <StepReview flow={flow} policies={policies} />,
   };
 
   return (

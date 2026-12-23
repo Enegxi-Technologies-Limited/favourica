@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { site } from "@/config/site";
 import { MotionProvider } from "@/components/motion";
 import { NumberWheelGuard } from "@/components/ui/number-wheel-guard";
+import { Toaster } from "@/components/ui/toast";
 import "./globals.css";
 
 // Self-hosted from Fontshare (free for commercial use under the ITF Free Font License).
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-GB" className={`${ranade.variable} ${melodrama.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <MotionProvider>{children}</MotionProvider>
+        <Toaster />
         <NumberWheelGuard />
       </body>
     </html>

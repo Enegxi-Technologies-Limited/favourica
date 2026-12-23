@@ -15,7 +15,7 @@ export interface PolicySummary {
   body: string;
 }
 
-export function StepReview({ flow, policies, error }: { flow: BookingFlow; policies: PolicySummary[]; error: string | null }) {
+export function StepReview({ flow, policies }: { flow: BookingFlow; policies: PolicySummary[] }) {
   const { style, totals, state } = flow;
   if (!style || !totals || !state.startAt) return null;
   const start = new Date(state.startAt);
@@ -115,7 +115,6 @@ export function StepReview({ flow, policies, error }: { flow: BookingFlow; polic
         </div>
       </Card>
       {isQuote && <Notice>We’ll confirm your final price within 24 hours and send you a link to pay the deposit, or the full price if you prefer.</Notice>}
-      {error && <Notice tone="error">{error}</Notice>}
     </section>
   );
 }

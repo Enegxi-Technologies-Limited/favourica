@@ -4,7 +4,9 @@ import { useEffect, useState } from "react";
 import { fetchSlots } from "@/app/(site)/actions";
 import type { DayAvailability } from "@/domain/availability";
 import { formatDuration } from "@/domain/time";
+import { attempt } from "../attempt";
 import { LoadingState } from "../ui/braid-loader";
+import { Button } from "../ui/button";
 import { Notice } from "../ui/primitives";
 import { StepHeading } from "./choice";
 import { SlotPicker } from "./slot-picker";
@@ -20,18 +22,20 @@ export function StepTime({ flow }: { flow: BookingFlow }) {
   const [loaded, setLoaded] = useState<{ key: string; load: Load } | null>(null);
   const load: Load = loaded?.key === requestKey ? loaded.load : { status: "loading" };
   const { dispatch } = flow;
+  const [tries, setTries] = useState(0);
 
   useEffect(() => {
     if (!serviceId) return;
     let cancelled = false;
-    fetchSlots({
+    attempt(() => fetchSlots({
       selection: {
         serviceId,
         optionIds: optionKey ? optionKey.split(",") : [],
       },
       location: postcode ? { type: "home", postcode } : { type: "studio" },
-    }).then((result) => {
+    })).then((result) => {
       if (cancelled) return;
+      if (!result) return setLoaded({ key: requestKey, load: { status: "error", message: "We couldn't load the free times." } });
       // A time carried over from earlier (a resumed booking) may have been taken since.
       if (result.ok) dispatch({ type: "slots", free: result.value.flatMap((d) => d.slots) });
       setLoaded({
@@ -42,7 +46,7 @@ export function StepTime({ flow }: { flow: BookingFlow }) {
     return () => {
       cancelled = true;
     };
-  }, [requestKey, serviceId, optionKey, postcode, dispatch]);
+  }, [requestKey, serviceId, optionKey, postcode, dispatch, tries]);
 
   return (
     <section>
@@ -55,7 +59,20 @@ export function StepTime({ flow }: { flow: BookingFlow }) {
       />
       {flow.state.timeTaken && <Notice>The time you picked earlier has just been taken. Please choose another.</Notice>}
       {load.status === "loading" && <SlotsSkeleton />}
-      {load.status === "error" && <Notice tone="error">{load.message}</Notice>}
+      {load.status === "error" && (
+        <div className="space-y-4">
+          <Notice tone="error">{load.message}</Notice>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setLoaded(null);
+              setTries((n) => n + 1);
+            }}
+          >
+            Try again
+          </Button>
+        </div>
+      )}
       {load.status === "ready" && <SlotPicker days={load.days} value={startAt} onChange={(slot) => flow.dispatch({ type: "time", startAt: slot })} />}
     </section>
   );

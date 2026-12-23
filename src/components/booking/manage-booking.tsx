@@ -5,6 +5,7 @@ import { cancelAction, payDepositAction, rescheduleAction, rescheduleSlotsAction
 import type { DayAvailability } from "@/domain/availability";
 import { formatPence } from "@/domain/money";
 import { canPayInFull, dueNowPence } from "@/domain/pricing";
+import { attempt } from "../attempt";
 import { BraidLoader, LoadingOverlay } from "../ui/braid-loader";
 import { Button } from "../ui/button";
 import { Card, Notice } from "../ui/primitives";
@@ -45,7 +46,8 @@ export function PayNow({ token, totalPence, depositPence, initialPayInFull }: { 
         onClick={() =>
           startTransition(async () => {
             setError(null);
-            const result = await payDepositAction(token, payInFull);
+            const result = await attempt(() => payDepositAction(token, payInFull));
+            if (!result) return;
             if (result.ok) {
               setLeaving(true);
               window.location.assign(result.value.redirectUrl);
@@ -85,7 +87,8 @@ export function ManageBooking({
 
   const run = (action: () => Promise<{ ok: boolean; message?: string }>, success: string) =>
     startTransition(async () => {
-      const result = await action();
+      const result = await attempt(action);
+      if (!result) return;
       setMessage(result.ok ? { tone: "success", text: success } : { tone: "error", text: result.message ?? "Something went wrong." });
       if (result.ok) setMode("idle");
     });
@@ -93,7 +96,8 @@ export function ManageBooking({
   const openMove = () => {
     setMode("move");
     startTransition(async () => {
-      const result = await rescheduleSlotsAction(token);
+      const result = await attempt(() => rescheduleSlotsAction(token));
+      if (!result) return setMode("idle");
       if (result.ok) setDays(result.value);
       else setMessage({ tone: "error", text: result.message });
     });
