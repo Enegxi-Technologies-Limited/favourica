@@ -21,7 +21,7 @@ export interface LegalSection {
 export function LegalPage({ title, intro, sections }: { title: string; intro: ReactNode; sections: LegalSection[] }) {
   return (
     <>
-      <PageHeader eyebrow="Legal" title={title} intro={<p>{intro}</p>} />
+      <PageHeader title={title} intro={<p>{intro}</p>} />
       <Container className="grid gap-10 py-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16 lg:py-14">
         <nav aria-label="Contents" className="lg:sticky lg:top-24 lg:self-start">
           <p className="text-sm text-muted">Last updated {LEGAL_UPDATED}</p>
@@ -54,7 +54,7 @@ export function LegalPage({ title, intro, sections }: { title: string; intro: Re
                 .filter((p) => p.label !== title)
                 .map((p) => (
                   <li key={p.href}>
-                    <Link href={p.href} className="inline-flex h-10 items-center rounded-full border border-line px-4 font-medium transition hover:border-ink">
+                    <Link href={p.href} className="inline-flex h-10 items-center rounded-control border border-line px-4 font-medium transition hover:border-ink">
                       {p.label}
                     </Link>
                   </li>

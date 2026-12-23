@@ -91,7 +91,7 @@ export function ContactActions({ phone, email }: { phone: string; email: string 
         <a
           key={a.key}
           href={a.href}
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-ink/20 bg-white px-4 text-sm font-semibold transition hover:border-ink"
+          className="inline-flex h-10 items-center gap-2 rounded-control border border-ink/20 bg-white px-4 text-sm font-semibold transition hover:border-ink"
         >
           <svg viewBox="0 0 20 20" aria-hidden className="size-4 fill-none stroke-current stroke-[1.5]">
             <path d={ICONS[a.key]} strokeLinejoin="round" />

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #fbf7f3;
+  --color-paper: #ffffff;
   --color-sand: #f3ebe3;
   --color-shell: #f7e9e3;
   --color-blush: #f2d5d0;
@@ -17,17 +17,13 @@
   --color-line: #e8ddd4;
 
   --font-sans: var(--font-ranade), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-melodrama), Georgia, serif;
+  --font-display: var(--font-young-serif), Georgia, serif;
+  /* The Favourica wordmark, and nothing else. */
+  --font-logo: var(--font-melodrama), Georgia, serif;
 
   --radius-card: 0.875rem;
-
-  /* Endless sideways drift; the component sets the duration. */
-  --animate-drift: drift linear infinite;
-  @keyframes drift {
-    to {
-      transform: translateX(-50%);
-    }
-  }
+  /* Buttons and other things you press. */
+  --radius-control: 0.625rem;
 
   /* The braid loader: slide exactly one wavelength (48 SVG units, see braid-loader.tsx), then repeat seamlessly. */
   --animate-braid: braid 1.4s linear infinite;
@@ -103,11 +99,11 @@
   }
   h1,
   h2 {
-    @apply font-display font-medium tracking-[-0.01em] text-balance;
+    @apply font-display font-normal tracking-[-0.01em] text-balance;
   }
-  /* Melodrama is light at its regular weight; medium keeps short labels in it legible. */
+  /* Young Serif has one weight; asking for another makes browsers fake it. */
   .font-display {
-    font-weight: 500;
+    font-weight: 400;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-coral-dark;

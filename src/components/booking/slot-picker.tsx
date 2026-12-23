@@ -77,7 +77,7 @@ export function SlotPicker({ days, value, onChange }: { days: DayAvailability[];
                         type="button"
                         aria-pressed={value === slot}
                         onClick={() => onChange(slot)}
-                        className={`h-11 rounded-full border text-sm font-semibold tabular-nums transition ${value === slot ? "border-coral-dark bg-coral-dark text-white" : "border-line bg-white hover:border-ink/40"}`}
+                        className={`h-11 rounded-control border text-sm font-semibold tabular-nums transition ${value === slot ? "border-coral-dark bg-coral-dark text-white" : "border-line bg-white hover:border-ink/40"}`}
                       >
                         {formatTime(new Date(slot))}
                       </button>

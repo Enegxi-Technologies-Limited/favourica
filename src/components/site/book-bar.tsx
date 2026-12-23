@@ -52,14 +52,14 @@ export function BookBar({ summary, nextFree, whatsapp }: { summary: RatingSummar
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Ask a question on WhatsApp"
-            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-ink/20 text-ink"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-ink/20 text-ink"
           >
             <svg aria-hidden viewBox="0 0 20 20" className="size-5 fill-none stroke-current stroke-[1.5]">
               <path d="M4 4.5h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H8l-3.5 3v-3H4a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z" strokeLinejoin="round" />
             </svg>
           </a>
         )}
-        <Link href="/book" className="inline-flex h-11 shrink-0 items-center rounded-full bg-coral-dark px-6 text-sm font-semibold text-white active:translate-y-px">
+        <Link href="/book" className="inline-flex h-11 shrink-0 items-center rounded-control bg-coral-dark px-6 text-sm font-semibold text-white active:translate-y-px">
           Book now
         </Link>
       </div>

@@ -88,7 +88,7 @@ function SlotsSkeleton() {
           <div className="h-7 w-48 rounded bg-sand" />
           <div className="grid grid-cols-3 gap-2">
             {Array.from({ length: 6 }, (_, i) => (
-              <div key={i} className="h-11 rounded-full bg-sand" />
+              <div key={i} className="h-11 rounded-control bg-sand" />
             ))}
           </div>
         </div>

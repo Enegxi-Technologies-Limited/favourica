@@ -26,7 +26,7 @@ export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <Link href="/" aria-label="Favourica Hair & Beauty, home" className={`inline-flex items-center ${large ? "gap-3.5" : "gap-2.5"}`}>
       <LogoMark className={large ? "size-14" : "size-9"} />
-      <span className={`font-display leading-none ${large ? "text-5xl" : "text-[1.75rem]"}`}>Favourica</span>
+      <span className={`font-logo font-medium leading-none ${large ? "text-5xl" : "text-[1.75rem] max-[359px]:text-[1.4rem]"}`}>Favourica</span>
     </Link>
   );
 }

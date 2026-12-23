@@ -40,10 +40,11 @@ function Proof({ proof }: { proof: StyleProof<PublicReview> }) {
   return (
     <figure className="mt-4 max-w-prose rounded-card bg-shell/60 px-4 py-3">
       <figcaption className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
-        <Stars rating={proof.summary.average} className="size-3.5" />
-        <span className="font-semibold text-ink">{proof.summary.average.toFixed(1)}</span>
+        <Stars rating={proof.summary?.average ?? proof.latest.rating} className="size-3.5" />
+        {proof.summary && <span className="font-semibold text-ink">{proof.summary.average.toFixed(1)}</span>}
         <span>
-          from {reviewCount(proof.summary.count)} · {proof.latest.name}
+          {proof.summary && `from ${reviewCount(proof.summary.count)} · `}
+          {proof.latest.name}
         </span>
       </figcaption>
       <blockquote className="mt-1.5 line-clamp-3 text-sm leading-relaxed">&ldquo;{proof.latest.body}&rdquo;</blockquote>

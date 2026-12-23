@@ -59,7 +59,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <Link href="/admin" onClick={onNavigate} className="flex items-center gap-3 px-3">
         <LogoMark className="size-10" />
         <span>
-          <span className="block font-display text-[1.6rem] leading-none">Favourica</span>
+          <span className="block font-logo text-[1.6rem] font-medium leading-none">Favourica</span>
           <span className="mt-1 block text-xs text-muted">Studio admin</span>
         </span>
       </Link>
@@ -105,7 +105,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-white px-4 py-2.5 lg:hidden">
-        <Link href="/admin" className="flex items-center gap-2 font-display text-2xl">
+        <Link href="/admin" className="flex items-center gap-2 font-logo text-2xl font-medium">
           <LogoMark className="size-8" />
           Favourica
         </Link>

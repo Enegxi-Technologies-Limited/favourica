@@ -67,7 +67,7 @@ export function AddToCalendar({ links, className = "" }: { links: CalendarLinks;
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-ink/25 px-6 text-[0.9375rem] font-semibold whitespace-nowrap text-ink transition hover:border-ink hover:bg-white active:translate-y-px"
+        className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-control border border-ink/25 px-6 text-[0.9375rem] font-semibold whitespace-nowrap text-ink transition hover:border-ink hover:bg-white active:translate-y-px"
       >
         <CalendarIcon />
         Add to calendar

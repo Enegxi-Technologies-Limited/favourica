@@ -4,11 +4,12 @@ import type { ReactNode } from "react";
 import { BookBar } from "@/components/site/book-bar";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 import { Faq } from "@/components/site/faq";
-import { PhotoDrift } from "@/components/site/photo-drift";
 import { RatingLine, reviewCount, ReviewWall } from "@/components/site/reviews";
 import { Stars } from "@/components/ui/stars";
+import { HeroPhotos } from "@/components/site/hero-photos";
+import { ServiceImage } from "@/components/site/service-image";
 import { whatsappLink } from "@/components/site/social";
-import { photographedFirst, StyleCard } from "@/components/site/style-card";
+import { fromPrice, photographedFirst, StyleCard } from "@/components/site/style-card";
 import { ArrowLink, ButtonLink } from "@/components/ui/button";
 import { Container, Heading } from "@/components/ui/primitives";
 import { describeWeeklyHours } from "@/domain/availability";
@@ -33,6 +34,9 @@ const STEPS = [
   ["Pick a time", "You'll only see times long enough for your whole appointment, so you can pick one and you're booked in."],
 ];
 
+// The styles whose photos open the homepage, in order. Any without a photo is skipped.
+const HERO_STYLES = ["fulani-braids", "cornrows", "box-braids", "knotless-braids"];
+
 // The newest reviews on the homepage; the rest are on /reviews.
 const HOME_REVIEWS = 6;
 
@@ -44,7 +48,10 @@ export default async function HomePage() {
   const services = catalogue.flatMap((c) => c.services);
   const styles = photographedFirst(services);
   const nextFree = await nextFreeDay(typicalDuration(services));
-  const photos = styles.flatMap((s) => (s.photoUrl ? [s.photoUrl] : []));
+  const heroPhotos = HERO_STYLES.flatMap((slug) => {
+    const style = services.find((s) => s.slug === slug);
+    return style?.photoUrl ? [{ name: style.name, slug, photoUrl: style.photoUrl, price: fromPrice(style) }] : [];
+  });
   const openingHours = describeWeeklyHours(hours).find((line) => !line.endsWith("Closed"));
   const promises = [
     ["Full price before you pay", "Style, size, length and travel, all added up as you choose."],
@@ -66,39 +73,36 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Starts under the see-through header (see HeaderShell). */}
-      <section className="relative isolate -mt-16 flex h-svh min-h-[38rem] max-h-[60rem] items-end overflow-hidden bg-ink text-paper">
-        <PhotoDrift photos={photos} className="absolute inset-0 -z-10" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/60 to-ink/10 lg:bg-linear-to-r lg:from-ink/90 lg:via-ink/55 lg:to-ink/0" />
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-ink/60 to-transparent" />
-        <Container className="pb-14 sm:pb-20">
-          {/* The eyebrow sits inside the h1 so the page's main heading names the place, as local searches do. */}
-          <h1 className="max-w-3xl text-[2.75rem] leading-[1.02] motion-safe:animate-rise sm:text-7xl">
-            <span className="mb-5 block font-sans text-eyebrow text-peach">Braiding studio in {settings.serviceArea}</span>
-            Beautiful braids, done in complete <em className="text-blush not-italic">comfort</em>.
-          </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-paper/80 motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
-            Sit back and relax while we create a style you&apos;ll love, at the studio or in your own home. Choose your look, see the price and book in 5 minutes.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 motion-safe:animate-rise motion-safe:[animation-delay:220ms]">
-            <ButtonLink href="/book" size="lg">
-              Book an appointment
-            </ButtonLink>
-            <ArrowLink href="/services" className="decoration-paper/40">
-              See prices
-            </ArrowLink>
-          </div>
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-paper/70 motion-safe:animate-rise motion-safe:[animation-delay:320ms]">
+      <section className="relative lg:flex lg:min-h-[min(calc(100svh-4rem),50rem)] lg:items-center">
+        <div className="relative h-[36svh] min-h-64 sm:h-[46svh] overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-1/2">
+          {heroPhotos.length > 0 ? <HeroPhotos photos={heroPhotos} /> : <ServiceImage name={styles[0].name} photoUrl={styles[0].photoUrl} sizes="(min-width: 1024px) 50vw, 100vw" priority />}
+        </div>
+        <Container className="py-9 sm:py-14">
+          <div className="lg:w-1/2 lg:pr-12">
+            {/* The small line sits inside the h1 so the page's main heading names the place, as local searches do. */}
+            <h1 className="text-[2.5rem] leading-[1.08] motion-safe:animate-rise sm:text-6xl">
+              <span className="mb-4 block font-sans text-base font-medium tracking-normal text-muted">Braiding studio in {settings.serviceArea}</span>
+              Beautiful braids, done in complete <em className="text-coral-dark not-italic">comfort</em>.
+            </h1>
+            <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
+              Sit back and relax while we create a style you&apos;ll love, at the studio or in your own home. Choose your look, see the price and book in 5 minutes.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 motion-safe:animate-rise motion-safe:[animation-delay:220ms]">
+              <ButtonLink href="/book" size="lg">
+                Book an appointment
+              </ButtonLink>
+              <ArrowLink href="/services">See prices</ArrowLink>
+            </div>
             {summary && (
-              <a href="#reviews" className="transition hover:text-paper">
-                <RatingLine summary={summary} inverse />
+              <a href="#reviews" className="mt-8 inline-block">
+                <RatingLine summary={summary} />
               </a>
             )}
           </div>
         </Container>
       </section>
 
-      <section aria-label="What you can count on" className="border-b border-line bg-white">
+      <section aria-label="What you can count on" className="border-y border-line">
         <Container>
           <Stagger className="grid divide-line sm:grid-cols-3 sm:divide-x">
             {promises.map(([title, text]) => (
@@ -120,7 +124,6 @@ export default async function HomePage() {
         <Container>
           <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
             <Heading
-              eyebrow="Recent work"
               title="Find your style"
               intro="Tap a style to start building it. Prices shown are where each style starts, before you choose size and length."
             />
@@ -136,18 +139,20 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {reviews.length > 0 && summary && (
+      {reviews.length > 0 && (
         <section id="reviews" className="scroll-mt-20 border-t border-line py-16 sm:py-24">
           <Container>
             <Reveal className="mb-10 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-              <Heading eyebrow="Reviews" title="In our clients' words" intro="Real reviews from people who've sat in the chair, at the studio and at home." />
-              <div className="flex items-center gap-4 lg:justify-end">
-                <p className="font-display text-6xl leading-none">{summary.average.toFixed(1)}</p>
-                <div className="space-y-1 text-sm text-muted">
-                  <Stars rating={summary.average} />
-                  <p>from {reviewCount(summary.count)}</p>
+              <Heading title="In our clients' words" intro="Real reviews from people who've sat in the chair, at the studio and at home." />
+              {summary && (
+                <div className="flex items-center gap-4 lg:justify-end">
+                  <p className="font-display text-6xl leading-none">{summary.average.toFixed(1)}</p>
+                  <div className="space-y-1 text-sm text-muted">
+                    <Stars rating={summary.average} />
+                    <p>from {reviewCount(summary.count)}</p>
+                  </div>
                 </div>
-              </div>
+              )}
             </Reveal>
             <Reveal delay={0.1}>
               <ReviewWall reviews={reviews.slice(0, HOME_REVIEWS)} clamp />
@@ -160,10 +165,10 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="border-y border-line bg-sand py-16 sm:py-24">
+      <section className="border-t border-line py-16 sm:py-24">
         <Container className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
           <Reveal>
-            <Heading eyebrow="Booking" title="Booked in a couple of minutes" />
+            <Heading title="Booked in a couple of minutes" />
           </Reveal>
           <Stagger as="ol" gap={0.12} className="grid gap-8 sm:grid-cols-3 sm:gap-6">
             {STEPS.map(([title, text], i) => (
@@ -182,7 +187,7 @@ export default async function HomePage() {
       <section className="bg-ink py-16 text-paper sm:py-24">
         <Container>
           <Reveal>
-            <Heading eyebrow="Studio or home" title="Come to the studio, or stay in your own chair." inverse className="max-w-2xl" />
+            <Heading title="Come to the studio, or stay in your own chair." inverse className="max-w-2xl" />
           </Reveal>
           <Stagger as="div" gap={0.12} className="mt-12 grid gap-10 sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-paper/15">
             <Place title="The studio" note="No extra cost" className="sm:pr-10">
@@ -207,7 +212,7 @@ export default async function HomePage() {
       <section className="py-16 sm:py-24">
         <Container className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
           <Reveal>
-            <Heading eyebrow="Questions" title="Good to know before you book" />
+            <Heading title="Good to know before you book" />
           </Reveal>
           <Reveal delay={0.1}>
             <Faq items={faqs} />
@@ -215,7 +220,7 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <section className="bg-shell py-20 sm:py-28">
+      <section className="bg-blush py-20 sm:py-28">
         <Reveal>
           <Container className="flex flex-col items-start gap-8 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -245,8 +250,8 @@ export default async function HomePage() {
 function Place({ title, note, className, action, children }: { title: string; note: string; className: string; action?: ReactNode; children: ReactNode }) {
   return (
     <StaggerItem as="div" className={className}>
-      <p className="text-eyebrow text-clay">{note}</p>
-      <h3 className="mt-3 font-display text-3xl">{title}</h3>
+      <p className="text-sm font-medium text-clay">{note}</p>
+      <h3 className="mt-2 font-display text-3xl">{title}</h3>
       <p className="mt-3 max-w-md leading-relaxed text-paper/75">{children}</p>
       {action}
     </StaggerItem>

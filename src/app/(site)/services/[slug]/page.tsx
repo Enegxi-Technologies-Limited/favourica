@@ -119,7 +119,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
       {styleReviews.length > 0 && (
         <section className="border-t border-line py-12 sm:py-16">
           <Container>
-            <Heading eyebrow="Reviews" title={`What clients say about their ${service.name.toLowerCase()}`} />
+            <Heading title={`What clients say about their ${service.name.toLowerCase()}`} />
             <div className="mt-8">
               <ReviewWall reviews={styleReviews.slice(0, 6)} clamp />
             </div>
@@ -127,7 +127,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[slug
         </section>
       )}
 
-      <section className="border-t border-line bg-shell/40 py-12 sm:py-16">
+      <section className="border-t border-line py-12 sm:py-16">
         <Container className="grid gap-8 lg:grid-cols-[16rem_1fr] lg:gap-12">
           <h2 className="text-3xl leading-tight">Good to know</h2>
           <dl className="max-w-prose divide-y divide-line">

@@ -35,7 +35,6 @@ export default async function ServicesPage() {
         <Container className="grid gap-8 pt-12 pb-10 sm:pt-20 sm:pb-14 lg:grid-cols-[1fr_auto] lg:items-end">
           <Heading
             as="h1"
-            eyebrow="Price list"
             title="Services & prices"
             intro={<p>Every price is right here. Pick a style to see your full price for the size and length you want. Prices don&apos;t include braiding hair.</p>}
           />
@@ -66,7 +65,7 @@ export default async function ServicesPage() {
             <a
               key={c.id}
               href={`#${c.slug}`}
-              className="flex h-11 shrink-0 items-center rounded-full border border-line px-4 text-sm font-medium whitespace-nowrap transition hover:border-ink"
+              className="flex h-11 shrink-0 items-center rounded-control border border-line px-4 text-sm font-medium whitespace-nowrap transition hover:border-ink"
             >
               {c.name}
             </a>
@@ -95,7 +94,7 @@ export default async function ServicesPage() {
         })}
       </Container>
 
-      <section className="bg-shell py-16 sm:py-24">
+      <section className="bg-blush py-16 sm:py-24">
         <Container className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <Heading
             title="Not sure which style to pick?"

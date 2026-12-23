@@ -35,9 +35,9 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Say hello" title="Contact" intro={<p>{introFor(social.map((link) => link.label))}</p>} />
+      <PageHeader title="Contact" intro={<p>{introFor(social.map((link) => link.label))}</p>} />
       <Container className="grid gap-14 py-12 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
-        <section>
+        <section className="min-w-0">
           <h2 className="sr-only">Message us</h2>
           <ul className="border-t border-line">
             {channels.map((link) => (
@@ -47,7 +47,7 @@ export default async function ContactPage() {
                   {...(link.external && { target: "_blank", rel: "noopener noreferrer" })}
                   className="group flex items-baseline justify-between gap-4 py-5"
                 >
-                  <span className="font-display text-3xl transition-colors group-hover:text-coral-dark">{link.label}</span>
+                  <span className="font-display text-2xl transition-colors group-hover:text-coral-dark sm:text-3xl">{link.label}</span>
                   <span className="truncate text-sm text-muted">
                     {link.detail} <span aria-hidden>↗</span>
                   </span>

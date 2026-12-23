@@ -55,7 +55,7 @@ export function PhotoField({
         <div className="space-y-4">
           <AdminForm action={upload} submitLabel={photoUrl ? "Save new photo" : "Save photo"} trackChanges>
             <input type="hidden" name="id" value={id} />
-            <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-ink/25 px-4 text-sm font-semibold transition hover:border-ink hover:bg-white has-focus-visible:ring-2 has-focus-visible:ring-ink">
+            <label className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-control border border-ink/25 px-4 text-sm font-semibold transition hover:border-ink hover:bg-white has-focus-visible:ring-2 has-focus-visible:ring-ink">
               {photoUrl || preview ? "Choose a different photo" : "Choose a photo"}
               <input
                 type="file"

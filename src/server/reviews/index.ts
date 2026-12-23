@@ -1,7 +1,7 @@
 import "server-only";
 import { desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
-import { publicName, ratingSummary, type RatingSummary } from "@/domain/reviews";
+import { publicName, publicRating, type RatingSummary } from "@/domain/reviews";
 import { db, schema } from "../db";
 
 /** Cache tag invalidated whenever the owner adds, edits or hides a review. */
@@ -22,7 +22,7 @@ export interface PublicReview {
   style: { name: string; slug: string | null } | null;
 }
 
-/** Published reviews, newest first, with the rating summary across all of them. */
+/** Published reviews, newest first, with the rating across all of them once there are enough. */
 export async function getPublishedReviews(): Promise<{ reviews: PublicReview[]; summary: RatingSummary | null }> {
   "use cache";
   cacheLife("days");
@@ -36,7 +36,7 @@ export async function getPublishedReviews(): Promise<{ reviews: PublicReview[]; 
     .orderBy(desc(reviews.reviewedOn), desc(reviews.createdAt));
 
   return {
-    summary: ratingSummary(rows.map((r) => r.review.rating)),
+    summary: publicRating(rows.map((r) => r.review.rating)),
     reviews: rows.map(({ review: r, styleName, styleSlug, styleActive }) => ({
       id: r.id,
       name: publicName(r.clientName),

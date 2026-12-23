@@ -15,7 +15,7 @@ export default async function ReviewsPage() {
   const { reviews, summary } = await getPublishedReviews();
   return (
     <>
-      <PageHeader eyebrow="Reviews" title="In our clients' words" intro={summary ? <RatingLine summary={summary} /> : "Reviews are on their way."} />
+      <PageHeader title="In our clients' words" intro={summary ? <RatingLine summary={summary} /> : reviews.length > 0 ? "Real reviews from people who've sat in the chair, at the studio and at home." : "Reviews are on their way."} />
       <Container className="py-10 sm:py-14">
         {reviews.length > 0 && <ReviewWall reviews={reviews} />}
         <ButtonLink href="/book" className="mt-6">

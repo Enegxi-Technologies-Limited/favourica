@@ -8,12 +8,12 @@ import { Stars } from "../ui/stars";
 export const reviewCount = (n: number) => `${n} ${n === 1 ? "review" : "reviews"}`;
 
 /** "★★★★★ 4.9 from 38 reviews", for the hero and calls to action. */
-export function RatingLine({ summary, inverse = false }: { summary: RatingSummary; inverse?: boolean }) {
+export function RatingLine({ summary }: { summary: RatingSummary }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       <Stars rating={summary.average} />
       <span className="font-semibold">{summary.average.toFixed(1)}</span>
-      <span className={inverse ? "text-paper/70" : "text-muted"}>from {reviewCount(summary.count)}</span>
+      <span className="text-muted">from {reviewCount(summary.count)}</span>
     </span>
   );
 }

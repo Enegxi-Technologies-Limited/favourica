@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { latestPhotoByStyle, proofByStyle, publicName, ratingSummary } from "./reviews";
+import { latestPhotoByStyle, proofByStyle, publicName, publicRating, ratingSummary } from "./reviews";
 
 describe("ratingSummary", () => {
   it("averages to one decimal place", () => {
@@ -31,6 +31,13 @@ describe("latestPhotoByStyle", () => {
   });
 });
 
+describe("publicRating", () => {
+  it("shows an average only once there are enough reviews", () => {
+    expect(publicRating([5, 5, 5, 5])).toBeNull();
+    expect(publicRating([5, 5, 5, 5, 4])).toEqual({ average: 4.8, count: 5 });
+  });
+});
+
 describe("proofByStyle", () => {
   it("rates each style and quotes its newest review", () => {
     const proof = proofByStyle([
@@ -39,7 +46,7 @@ describe("proofByStyle", () => {
       { id: "c", rating: 5, styleId: null },
     ]);
     expect(Object.keys(proof)).toEqual(["knotless"]);
-    expect(proof.knotless.summary).toEqual({ average: 4.5, count: 2 });
+    expect(proof.knotless.summary).toBeNull(); // two reviews are too few for an average
     expect(proof.knotless.latest.id).toBe("a");
   });
 });

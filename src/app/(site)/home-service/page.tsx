@@ -55,12 +55,11 @@ export default async function HomeServicePage() {
 
   return (
     <>
-      <header className="border-b border-line bg-shell/50">
+      <header className="border-b border-line">
         <Container className="grid gap-10 pt-12 pb-12 sm:pt-20 sm:pb-16 lg:grid-cols-[1fr_26rem] lg:items-center lg:gap-16">
           <div>
             <Heading
               as="h1"
-              eyebrow="We come to you"
               title="Fresh braids, without leaving the house."
               intro={<p>We come to you, anywhere around {settings.serviceArea}. Check your postcode and you&apos;ll see the exact travel fee before you book.</p>}
             />
@@ -104,7 +103,7 @@ export default async function HomeServicePage() {
       <section className="border-y border-line bg-white py-16 sm:py-20">
         <Container className="grid gap-12 lg:grid-cols-2 lg:gap-20">
           <div>
-            <Heading eyebrow="Travel" title="One clear fee, shown upfront" intro="Nearby areas pay a flat fee. Further out, it's worked out by distance." />
+            <Heading title="One clear fee, shown upfront" intro="Nearby areas pay a flat fee. Further out, it's worked out by distance." />
             <div className="mt-8 space-y-6">
               {comfort.length > 0 && (
                 <ul className="divide-y divide-line border-y border-line">
@@ -129,7 +128,7 @@ export default async function HomeServicePage() {
           </div>
 
           <div>
-            <Heading eyebrow="Before we arrive" title="What to have ready" />
+            <Heading title="What to have ready" />
             <ul className="mt-8 space-y-4">
               {READY.map((item) => (
                 <li key={item} className="flex gap-3 leading-relaxed">
@@ -146,7 +145,7 @@ export default async function HomeServicePage() {
 
       <section className="py-16 sm:py-20">
         <Container className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <Heading eyebrow="Questions" title="Home appointments, answered" />
+          <Heading title="Home appointments, answered" />
           <Faq items={faqs} />
         </Container>
       </section>

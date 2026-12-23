@@ -49,7 +49,7 @@ export function ChoicePills({ legend, name, options, defaultValue }: { legend: s
         {options.map((o) => (
           <label
             key={o.value}
-            className="inline-flex h-10 cursor-pointer items-center rounded-full border border-line px-4 text-sm font-medium transition hover:border-ink/40 has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:ring-2 has-focus-visible:ring-ink has-focus-visible:ring-offset-2"
+            className="inline-flex h-10 cursor-pointer items-center rounded-control border border-line px-4 text-sm font-medium transition hover:border-ink/40 has-checked:border-ink has-checked:bg-ink has-checked:text-paper has-focus-visible:ring-2 has-focus-visible:ring-ink has-focus-visible:ring-offset-2"
           >
             <input type="radio" name={name} value={o.value} defaultChecked={o.value === defaultValue} className="sr-only" />
             {o.label}

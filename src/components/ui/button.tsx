@@ -19,7 +19,7 @@ interface StyleProps {
 }
 
 const classes = ({ variant = "primary", size = "md", className = "" }: StyleProps) =>
-  `inline-flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition active:translate-y-px disabled:pointer-events-none disabled:opacity-45 ${variants[variant]} ${sizes[size]} ${className}`;
+  `inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-semibold whitespace-nowrap transition active:translate-y-px disabled:pointer-events-none disabled:opacity-45 ${variants[variant]} ${sizes[size]} ${className}`;
 
 export function Button({ variant, size, className, ...props }: StyleProps & ComponentProps<"button">) {
   return <button className={classes({ variant, size, className })} {...props} />;
