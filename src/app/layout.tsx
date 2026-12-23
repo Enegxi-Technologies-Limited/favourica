@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { site } from "@/config/site";
+import { MotionProvider } from "@/components/motion";
 import { NumberWheelGuard } from "@/components/ui/number-wheel-guard";
 import "./globals.css";
 
@@ -21,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-GB" className={`${ranade.variable} ${melodrama.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
         <NumberWheelGuard />
       </body>
     </html>

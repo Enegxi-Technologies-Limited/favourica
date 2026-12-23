@@ -1,11 +1,14 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { submitBooking } from "@/app/(site)/actions";
 import type { Category } from "@/domain/catalogue";
 import { formatPence } from "@/domain/money";
 import type { DepositPolicy } from "@/domain/pricing";
 import { formatDuration } from "@/domain/time";
+import { EASE } from "../motion";
 import { fromPrice } from "../site/style-card";
 import { LoadingOverlay } from "../ui/braid-loader";
 import { Button } from "../ui/button";
@@ -52,7 +55,11 @@ function Progress({ flow }: { flow: Flow }) {
               aria-label={`Step ${i + 1}: ${STEP_LABELS[step]}`}
               className="group w-full pb-1 text-left disabled:cursor-default"
             >
-              <span className={`block h-1 rounded-full transition-colors ${i <= current ? "bg-coral-dark" : "bg-line group-enabled:group-hover:bg-clay"}`} />
+              <span className="relative block h-1 overflow-hidden rounded-full bg-line transition-colors group-enabled:group-hover:bg-clay">
+                <span
+                  className={`absolute inset-0 origin-left rounded-full bg-coral-dark transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${i <= current ? "scale-x-100" : "scale-x-0"}`}
+                />
+              </span>
               <span className={`mt-2 hidden text-xs sm:block ${i === current ? "font-semibold text-ink" : "text-muted"}`}>{STEP_LABELS[step]}</span>
             </button>
           </li>
@@ -84,7 +91,10 @@ function PriceBar({ flow, onContinue, pending }: { flow: Flow; onContinue: () =>
             <>
               <p className="text-2xl leading-tight whitespace-nowrap">
                 {!style?.priceIsFinal && <span className="text-sm text-muted">From </span>}
-                <Amount>{amount}</Amount>
+                {/* A new total rises into place, so the change catches the eye without a jump. */}
+                <m.span key={amount} className="inline-block" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}>
+                  <Amount>{amount}</Amount>
+                </m.span>
               </p>
               <p className="truncate text-xs text-muted">
                 {style
@@ -112,6 +122,12 @@ function PriceBar({ flow, onContinue, pending }: { flow: Flow; onContinue: () =>
     </div>
   );
 }
+
+const stepMotion = {
+  enter: (direction: number) => ({ opacity: 0, x: direction * 28 }),
+  shown: { opacity: 1, x: 0, transition: { duration: 0.38, ease: EASE } },
+  leave: (direction: number) => ({ opacity: 0, x: direction * -20, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] as const } }),
+};
 
 /** The Style Builder: one page, step by step, with a live price; going back never loses choices. */
 export function BookingFlow({ catalogue, depositPolicy, policies, serviceArea, initialService, initialPostcode, client, source }: Props) {
@@ -181,6 +197,11 @@ export function BookingFlow({ catalogue, depositPolicy, policies, serviceArea, i
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [state.step]);
 
+  // Which way the visitor is moving through the steps, so each one slides in from the right side.
+  const index = flow.steps.indexOf(state.step);
+  const [travel, setTravel] = useState({ index, direction: 1 });
+  if (travel.index !== index) setTravel({ index, direction: index > travel.index ? 1 : -1 });
+
   const steps = {
     category: <StepCategory flow={flow} />,
     style: <StepStyle flow={flow} />,
@@ -194,7 +215,11 @@ export function BookingFlow({ catalogue, depositPolicy, policies, serviceArea, i
   return (
     <Container width="narrow" className="pt-10 pb-40">
       <Progress flow={flow} />
-      {steps[state.step]}
+      <AnimatePresence mode="wait" initial={false} custom={travel.direction}>
+        <m.div key={state.step} custom={travel.direction} variants={stepMotion} initial="enter" animate="shown" exit="leave">
+          {steps[state.step]}
+        </m.div>
+      </AnimatePresence>
       {!flow.isCustom && <PriceBar flow={flow} onContinue={onContinue} pending={pending || leaving} />}
       {(pending || leaving) && state.step === "review" && (
         <LoadingOverlay

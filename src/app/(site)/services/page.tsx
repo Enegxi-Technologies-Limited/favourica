@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/config/seo";
 import Link from "next/link";
+import { Reveal } from "@/components/motion";
 import { BookBar } from "@/components/site/book-bar";
 import { RatingLine } from "@/components/site/reviews";
 import { ServicePrices } from "@/components/site/service-prices";
@@ -78,13 +79,15 @@ export default async function ServicesPage() {
           const showNames = category.services.length > 1 || category.services[0].name !== category.name;
           return (
             <section key={category.id} id={category.slug} className="grid scroll-mt-32 gap-8 py-12 sm:py-16 lg:grid-cols-[16rem_1fr] lg:gap-12">
-              <div>
+              <Reveal>
                 <h2 className="text-3xl leading-tight sm:text-4xl">{category.name}</h2>
                 {category.description && <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">{category.description}</p>}
-              </div>
+              </Reveal>
               <div className="space-y-12">
                 {category.services.map((service) => (
-                  <ServicePrices key={service.id} service={service} showName={showNames} proof={proof[service.id]} detailsHref={servicePath(service)} />
+                  <Reveal key={service.id} delay={0.08}>
+                    <ServicePrices service={service} showName={showNames} proof={proof[service.id]} detailsHref={servicePath(service)} />
+                  </Reveal>
                 ))}
               </div>
             </section>

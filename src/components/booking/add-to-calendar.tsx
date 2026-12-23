@@ -1,5 +1,7 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 export interface CalendarLinks {
@@ -74,28 +76,34 @@ export function AddToCalendar({ links, className = "" }: { links: CalendarLinks;
         </svg>
       </button>
 
-      <div
-        id={menuId}
-        hidden={!open}
-        className="absolute top-full left-0 z-30 mt-2 w-72 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 text-left shadow-[0_12px_40px_-12px_rgb(0_0_0/0.25)]"
-      >
-        <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-muted uppercase">Choose your calendar</p>
-        <ul>
-          {options.map((o) => (
-            <li key={o.key}>
-              <a
-                href={o.href}
-                {...(o.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                onClick={() => setOpen(false)}
-                className="flex min-h-12 flex-col justify-center rounded-xl px-3 py-2 transition-colors hover:bg-paper focus-visible:bg-paper"
-              >
-                <span className="font-semibold">{o.label}</span>
-                <span className="text-xs text-muted">{o.hint}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <AnimatePresence>
+        {open && (
+          <m.div
+            id={menuId}
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, y: -4, scale: 0.98, transition: { duration: 0.12 } }}
+            className="absolute top-full left-0 z-30 mt-2 origin-top-left w-72 max-w-[calc(100vw-2.5rem)] overflow-hidden rounded-2xl border border-ink/10 bg-white p-1.5 text-left shadow-[0_12px_40px_-12px_rgb(0_0_0/0.25)]"
+          >
+            <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-wide text-muted uppercase">Choose your calendar</p>
+            <ul>
+              {options.map((o) => (
+                <li key={o.key}>
+                  <a
+                    href={o.href}
+                    {...(o.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    onClick={() => setOpen(false)}
+                    className="flex min-h-12 flex-col justify-center rounded-xl px-3 py-2 transition-colors hover:bg-paper focus-visible:bg-paper"
+                  >
+                    <span className="font-semibold">{o.label}</span>
+                    <span className="text-xs text-muted">{o.hint}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </m.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

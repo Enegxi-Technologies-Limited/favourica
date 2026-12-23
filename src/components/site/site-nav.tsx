@@ -1,9 +1,12 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { nav } from "@/config/site";
+import { EASE } from "../motion";
 import { RowLink } from "../ui/button";
 
 const current = (href: string, pathname: string) => (href === pathname ? "page" : undefined);
@@ -25,6 +28,8 @@ export function DesktopNav() {
     </nav>
   );
 }
+
+const menuItem = { hidden: { opacity: 0, x: -10 }, shown: { opacity: 1, x: 0, transition: { duration: 0.35, ease: EASE } } };
 
 /** Phone navigation: a menu button that opens a full-width panel under the header. */
 export function MobileMenu() {
@@ -54,29 +59,33 @@ export function MobileMenu() {
           <path d={open ? "M6 6l12 12M18 6L6 18" : "M4 8h16M4 16h16"} />
         </svg>
       </button>
-      {open && (
-        <nav id="mobile-menu" aria-label="Main" className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-paper">
-          <ul className="divide-y divide-line px-5">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <RowLink
-                  href={item.href}
-                  aria-current={current(item.href, pathname)}
-                  onClick={() => setOpenOn(null)}
-                  className="aria-[current=page]:text-coral-dark"
-                >
-                  {item.label}
+      <AnimatePresence>
+        {open && (
+          <m.nav
+            id="mobile-menu"
+            aria-label="Main"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE } }}
+            exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
+            className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-paper"
+          >
+            <m.ul className="divide-y divide-line px-5" initial="hidden" animate="shown" variants={{ shown: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } } }}>
+              {nav.map((item) => (
+                <m.li key={item.href} variants={menuItem}>
+                  <RowLink href={item.href} aria-current={current(item.href, pathname)} onClick={() => setOpenOn(null)} className="aria-[current=page]:text-coral-dark">
+                    {item.label}
+                  </RowLink>
+                </m.li>
+              ))}
+              <m.li variants={menuItem}>
+                <RowLink href="/account" aria-current={current("/account", pathname)} onClick={() => setOpenOn(null)} className="aria-[current=page]:text-coral-dark">
+                  My bookings
                 </RowLink>
-              </li>
-            ))}
-            <li>
-              <RowLink href="/account" aria-current={current("/account", pathname)} onClick={() => setOpenOn(null)} className="aria-[current=page]:text-coral-dark">
-                My bookings
-              </RowLink>
-            </li>
-          </ul>
-        </nav>
-      )}
+              </m.li>
+            </m.ul>
+          </m.nav>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
