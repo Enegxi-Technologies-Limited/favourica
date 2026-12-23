@@ -43,12 +43,15 @@ const schema = z.object({
 
 export type Env = z.infer<typeof schema>;
 
+/** Hosting dashboards keep the quotes from a pasted .env line as part of the value; .env files drop them. */
+const unquote = (value: string | undefined) => value?.trim().replace(/^(["'])(.*)\1$/, "$2");
+
 let cached: Env | undefined;
 
 /** Validated lazily so a missing variable fails loudly at first use with a readable message. */
 export function env(): Env {
   if (cached) return cached;
-  const parsed = schema.safeParse(process.env);
+  const parsed = schema.safeParse(Object.fromEntries(Object.entries(process.env).map(([name, value]) => [name, unquote(value)])));
   if (!parsed.success) {
     throw new Error(`Invalid environment:\n${z.prettifyError(parsed.error)}`);
   }

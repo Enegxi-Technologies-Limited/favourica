@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AddToCalendar } from "@/components/booking/add-to-calendar";
 import { AutoRefresh } from "@/components/booking/auto-refresh";
+import { BookingSkeleton } from "@/components/booking/booking-skeleton";
 import { HairCard } from "@/components/booking/hair-card";
 import { ManageBooking, PayNow } from "@/components/booking/manage-booking";
 import { whatsappLink } from "@/components/site/social";
+import { BraidLoader } from "@/components/ui/braid-loader";
 import { ArrowLink, ButtonLink } from "@/components/ui/button";
 import { Card, Container, Facts, Notice } from "@/components/ui/primitives";
 import { canClientCancel, canReschedule, type BookingStatus } from "@/domain/booking";
@@ -45,7 +47,12 @@ async function BookingDetails({ params, searchParams }: PageProps<"/booking/[tok
       <div className="text-center">
         <h1 className="text-4xl leading-tight sm:text-5xl">{headline.title}</h1>
         <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted">{justPaid ? "We're just confirming your payment. This page will update in a moment." : headline.text}</p>
-        {justPaid && <AutoRefresh />}
+        {justPaid && (
+          <>
+            <BraidLoader size="lg" className="mt-5" />
+            <AutoRefresh />
+          </>
+        )}
       </div>
 
       {booking.status === "pending_payment" && !justPaid && (
@@ -116,7 +123,7 @@ async function BookingDetails({ params, searchParams }: PageProps<"/booking/[tok
 
 export default function BookingPage(props: PageProps<"/booking/[token]">) {
   return (
-    <Suspense fallback={<Container className="py-16 text-center text-muted">Loading your booking…</Container>}>
+    <Suspense fallback={<BookingSkeleton />}>
       <BookingDetails {...props} />
     </Suspense>
   );

@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ReviewForm } from "@/components/booking/review-form";
+import { LoadingState } from "@/components/ui/braid-loader";
 import { ButtonLink } from "@/components/ui/button";
 import { Card, Container, Notice } from "@/components/ui/primitives";
 import { Stars } from "@/components/ui/stars";
@@ -55,7 +56,7 @@ async function Review({ params }: PageProps<"/booking/[token]/review">) {
 
 export default function ReviewPage(props: PageProps<"/booking/[token]/review">) {
   return (
-    <Suspense fallback={<Container className="py-16 text-center text-muted">Loading…</Container>}>
+    <Suspense fallback={<LoadingState title="Getting your review page" className="min-h-[50vh]" />}>
       <Review {...props} />
     </Suspense>
   );

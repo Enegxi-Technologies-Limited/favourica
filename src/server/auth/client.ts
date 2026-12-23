@@ -43,21 +43,31 @@ export async function sendLoginCode(rawEmail: string): Promise<Result<{ email: s
   if (sent >= MAX_CODES) return fail("rate_limited", "We've sent a few codes already. Please check your inbox, or try again in a little while.");
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  await db.transaction(async (tx) => {
+  const id = await db.transaction(async (tx) => {
     await tx
       .update(loginCodes)
       .set({ usedAt: new Date() })
       .where(and(eq(loginCodes.email, email), isNull(loginCodes.usedAt)));
-    await tx.insert(loginCodes).values({ email, codeHash: hashCode(email, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000) });
+    const [created] = await tx
+      .insert(loginCodes)
+      .values({ email, codeHash: hashCode(email, code), expiresAt: new Date(Date.now() + CODE_MINUTES * 60_000) })
+      .returning({ id: loginCodes.id });
+    return created.id;
   });
 
-  await sendEmail(
-    renderEmail(email, `${code} is your Favourica sign-in code`, "Your sign-in code", [
-      { p: "Enter this code to see and manage your bookings:" },
-      { code },
-      { p: `It works for ${CODE_MINUTES} minutes. If you didn't ask for it, you can ignore this email.` },
-    ]),
-  );
+  try {
+    await sendEmail(
+      renderEmail(email, `${code} is your Favourica sign-in code`, "Your sign-in code", [
+        { p: "Enter this code to see and manage your bookings:" },
+        { code },
+        { p: `It works for ${CODE_MINUTES} minutes. If you didn't ask for it, you can ignore this email.` },
+      ]),
+    );
+  } catch (error) {
+    console.error("[login code email]", error);
+    await db.delete(loginCodes).where(eq(loginCodes.id, id)); // never arrived, so it mustn't count towards the limit
+    return fail("email_failed", "Sorry, we couldn't send your code just now. Please try again in a few minutes.");
+  }
   return ok({ email });
 }
 
