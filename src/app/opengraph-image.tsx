@@ -17,7 +17,7 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ fontSize: 26, letterSpacing: 6, textTransform: "uppercase", color: "#f3dcc8" }}>{`Braiding studio in ${site.areaLabel}`}</div>
-          <div style={{ fontSize: 76, lineHeight: 1.05, maxWidth: 980 }}>Knotless, box & Fulani braids, priced before you sit down.</div>
+          <div style={{ fontSize: 76, lineHeight: 1.05, maxWidth: 980 }}>Knotless, box & Fulani braids, done in complete comfort.</div>
         </div>
         <div style={{ display: "flex", gap: 32, fontSize: 28, color: "#f2d5d0" }}>
           <span>Studio or home service</span>

@@ -75,10 +75,10 @@ export default async function HomePage() {
           {/* The eyebrow sits inside the h1 so the page's main heading names the place, as local searches do. */}
           <h1 className="max-w-3xl text-[2.75rem] leading-[1.02] motion-safe:animate-rise sm:text-7xl">
             <span className="mb-5 block font-sans text-eyebrow text-peach">Braiding studio in {settings.serviceArea}</span>
-            Beautiful braids, <em className="text-blush not-italic">priced</em> before you sit down.
+            Beautiful braids, done in complete <em className="text-blush not-italic">comfort</em>.
           </h1>
           <p className="mt-6 max-w-lg text-lg leading-relaxed text-paper/80 motion-safe:animate-rise motion-safe:[animation-delay:120ms]">
-            Choose your style and length and you&apos;ll see the full price straight away. Book in a couple of minutes, at the studio or in your own home.
+            Sit back and relax while we create a style you&apos;ll love, at the studio or in your own home. Choose your look, see the price and book in 5 minutes.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 motion-safe:animate-rise motion-safe:[animation-delay:220ms]">
             <ButtonLink href="/book" size="lg">
