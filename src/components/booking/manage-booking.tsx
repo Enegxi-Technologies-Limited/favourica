@@ -9,7 +9,7 @@ import { attempt } from "../attempt";
 import { BraidLoader, LoadingOverlay } from "../ui/braid-loader";
 import { Button } from "../ui/button";
 import { Card, Notice } from "../ui/primitives";
-import { PaymentOptions, refundNote } from "./payment-options";
+import { PaymentOptions } from "./payment-options";
 import { SlotPicker } from "./slot-picker";
 
 /** Pay to confirm: the deposit, or the full price when that's more. */
@@ -36,7 +36,11 @@ export function PayNow({ token, totalPence, depositPence, initialPayInFull }: { 
       {choosePlan && (
         <Card>
           <PaymentOptions totalPence={totalPence} depositPence={depositPence} payInFull={payInFull} onChange={setPayInFull} />
-          <p className="mt-3 text-sm leading-relaxed text-muted">{refundNote(totalPence, depositPence, payInFull)}</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            {payInFull
+              ? "Only the deposit isn't refundable. If you cancel, the other amount goes back to your card, and your payment moves with you if you reschedule in time."
+              : "Your deposit isn't refundable, but it comes off your total and moves with you if you reschedule in time."}
+          </p>
         </Card>
       )}
       <Button

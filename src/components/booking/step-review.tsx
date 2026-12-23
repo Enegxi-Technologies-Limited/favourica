@@ -7,7 +7,7 @@ import { Checkbox } from "../ui/form";
 import { phoneToE164 } from "../ui/phone-input";
 import { Card, Facts, Notice } from "../ui/primitives";
 import { StepHeading } from "./choice";
-import { PaymentOptions, refundNote } from "./payment-options";
+import { PaymentOptions } from "./payment-options";
 import type { BookingFlow, StepId } from "./use-booking-flow";
 
 export interface PolicySummary {
@@ -32,9 +32,9 @@ export function StepReview({ flow, policies }: { flow: BookingFlow; policies: Po
     ...(choosePlan
       ? []
       : ([
-          [isQuote ? "Deposit, once your price is confirmed" : "Deposit to pay now", formatPence(totals.depositPence)],
-          ["Left to pay on the day", formatPence(totals.balancePence)],
-        ] as [string, string][])),
+        [isQuote ? "Deposit, once your price is confirmed" : "Deposit to pay now", formatPence(totals.depositPence)],
+        ["Left to pay on the day", formatPence(totals.balancePence)],
+      ] as [string, string][])),
   ];
 
   return (
@@ -78,7 +78,11 @@ export function StepReview({ flow, policies }: { flow: BookingFlow; policies: Po
 
       <Card className="space-y-3">
         <h2 className="font-sans text-eyebrow text-muted">Before you book</h2>
-        <p className="text-sm leading-relaxed">{refundNote(totals.totalPence, totals.depositPence, flow.payInFull)}</p>
+        <p className="text-sm leading-relaxed">
+          {flow.payInFull
+            ? "Only the deposit isn't refundable. If you cancel, the other amount goes back to your card, and your payment moves with you if you reschedule in time."
+            : "Your deposit isn't refundable, but it comes off your total and moves with you if you reschedule in time."}
+        </p>
         <details className="group text-sm">
           <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-semibold underline decoration-ink/25 underline-offset-[6px] hover:decoration-current">
             Read the full booking policy

@@ -40,11 +40,3 @@ export function PaymentOptions({
     </div>
   );
 }
-
-/** The refund promise, worded for the plan the client picked. */
-export function refundNote(totalPence: number, depositPence: number, payInFull: boolean): string {
-  const deposit = formatPence(depositPence);
-  return payInFull
-    ? `Only the ${deposit} deposit isn't refundable. If you cancel, the other ${formatPence(totalPence - depositPence)} goes back to your card, and your payment moves with you if you reschedule in time.`
-    : `Your ${deposit} deposit isn't refundable, but it comes off your total and moves with you if you reschedule in time.`;
-}
