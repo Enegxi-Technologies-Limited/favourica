@@ -94,14 +94,6 @@ export default async function HomePage() {
                 <RatingLine summary={summary} inverse />
               </a>
             )}
-            {nextFree ? (
-              <span className="inline-flex items-center gap-2">
-                <span aria-hidden className="size-2 rounded-full bg-emerald-400" />
-                Next free: <span className="font-semibold text-paper">{nextFree}</span>
-              </span>
-            ) : (
-              openingHours && <span>Open {openingHours}</span>
-            )}
           </div>
         </Container>
       </section>
